@@ -1,0 +1,561 @@
+[
+  {
+    "id": "hop-dong-vo-hinh",
+    "code": "HS-2023/NA-04",
+    "title": "Hợp đồng Vô hình",
+    "status": "PUBLISHED",
+    "stamp": "CONFIDENTIAL",
+    "summary": "Tháng 10/2022, vợ chồng ông N (47 tuổi) và bà T (45 tuổi) trình báo chuyển tổng cộng nhiều đợt tiền cho một môi giới qua nhóm kín để tìm người mang thai hộ. Đến ngày sinh nở, đối tượng liên tục trì hoãn giao trẻ. Hãy kiểm tra vật chứng để làm rõ sự thật.",
+    "coverMeta": {
+      "accessLevel": "Điều tra viên",
+      "caseType": "Vụ án trinh thám",
+      "location": "Chưa cập nhật",
+      "date": "Chưa cập nhật"
+    },
+    "difficulty": "HARD",
+    "estimatedMinutes": 45,
+    "focalPoints": [
+      {
+        "id": "focal-1",
+        "order": 1,
+        "question": "Tổng số tiền nạn nhân đã chuyển và bị chiếm đoạt là bao nhiêu?",
+        "acceptedAnswers": [
+          "560 triệu",
+          "560tr",
+          "560000000",
+          "560.000.000",
+          "560 triệu đồng"
+        ],
+        "unlocksSectionId": "documents",
+        "hints": [
+          "Đối chiếu tổng các đợt chuyển khoản trong sao kê.",
+          "Đối chiếu tổng các đợt chuyển khoản trong sao kê.",
+          "Đối chiếu tổng các đợt chuyển khoản trong sao kê."
+        ],
+        "solutionExplanation": "Tháng 10/2022: Vợ chồng ông N và bà T liên hệ môi giới qua nhóm kín.",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "focal-2",
+        "order": 2,
+        "question": "Bước ngoặt nào khiến nghi phạm từ môi giới thật nảy sinh ý định lừa đảo?",
+        "acceptedAnswers": [
+          "Không tìm được người hiến trứng đủ sức khỏe"
+        ],
+        "unlocksSectionId": "cipher",
+        "hints": [
+          "Tìm mốc nội bộ ghi rõ không còn chi phí y tế nào phát sinh.",
+          "Tìm mốc nội bộ ghi rõ không còn chi phí y tế nào phát sinh.",
+          "Tìm mốc nội bộ ghi rõ không còn chi phí y tế nào phát sinh."
+        ],
+        "solutionExplanation": "Nghi phạm cam kết thụ tinh nhân tạo sinh con trai trọn gói 700 triệu đồng.",
+        "status": "LOCKED"
+      },
+      {
+        "id": "focal-3",
+        "order": 3,
+        "question": "Bằng chứng khoa học nào lật tẩy hoàn toàn lời nói dối về đứa bé?",
+        "acceptedAnswers": [
+          "Kết quả giám định ADN"
+        ],
+        "unlocksSectionId": "board",
+        "hints": [
+          "Kết quả giám định ADN là bằng chứng khoa học trực tiếp bác bỏ lời nói dối.",
+          "Kết quả giám định ADN là bằng chứng khoa học trực tiếp bác bỏ lời nói dối.",
+          "Kết quả giám định ADN là bằng chứng khoa học trực tiếp bác bỏ lời nói dối."
+        ],
+        "solutionExplanation": "Nạn nhân chuyển tổng cộng 560.000.000 VNĐ theo 4 giai đoạn.",
+        "status": "LOCKED"
+      }
+    ],
+    "crimeScene": {
+      "layout": "Sơ đồ hiện trường điều tra",
+      "hotspots": [
+        {
+          "id": "hotspot-chat",
+          "label": "Nhóm liên lạc",
+          "description": "Hỗ trợ Hiếm muộn 24h",
+          "x": 20,
+          "y": 30,
+          "cluePieceId": "clue-chat"
+        },
+        {
+          "id": "hotspot-photo",
+          "label": "Tệp ảnh",
+          "description": "BÉ TRAI / ẢNH GỬI QUA ZALO",
+          "x": 72,
+          "y": 28,
+          "cluePieceId": "photo-metadata"
+        },
+        {
+          "id": "hotspot-ledger",
+          "label": "Dòng tiền",
+          "description": "4 đợt chuyển khoản, tổng 560.000.000 VNĐ",
+          "x": 52,
+          "y": 72,
+          "cluePieceId": "bank-total"
+        }
+      ]
+    },
+    "suspects": [
+      {
+        "id": "suspect-1",
+        "name": "Môi giới / Đối tượng",
+        "role": "Người cam kết và nhận chuyển khoản",
+        "status": "Đang nghi vấn",
+        "testimony": [
+          {
+            "id": "testimony-0",
+            "time": "08:14",
+            "text": "Cam kết thụ tinh nhân tạo sinh con trai trọn gói 700 triệu đồng. Thanh toán theo giai đoạn."
+          },
+          {
+            "id": "testimony-1",
+            "time": "09:02",
+            "text": "Đã lấy trứng."
+          },
+          {
+            "id": "testimony-2",
+            "time": "09:05",
+            "text": "Đã cấy phôi."
+          },
+          {
+            "id": "testimony-3",
+            "time": "10:21",
+            "text": "Em bé sắp chào đời."
+          },
+          {
+            "id": "testimony-4",
+            "time": "11:38",
+            "text": "Người mang thai hộ không đồng ý gặp mặt. Không thể bố trí cuộc gặp."
+          }
+        ]
+      },
+      {
+        "id": "suspect-2",
+        "name": "Bà Lan",
+        "role": "Nạn nhân / Người yêu cầu đối chiếu",
+        "status": "Cần đối chiếu",
+        "testimony": [
+          {
+            "id": "testimony-us-0",
+            "time": "08:18",
+            "text": "Chúng tôi yêu cầu người hiến trứng và người mang thai hộ phải là hai người khác nhau."
+          },
+          {
+            "id": "testimony-us-1",
+            "time": "11:36",
+            "text": "Chúng tôi muốn gặp trực tiếp người mang thai hộ."
+          }
+        ]
+      }
+    ],
+    "secretDocuments": {
+      "messages": [
+        {
+          "id": "message-0",
+          "sender": "Đối tượng",
+          "time": "08:14",
+          "content": "Cam kết thụ tinh nhân tạo sinh con trai trọn gói 700 triệu đồng. Thanh toán theo giai đoạn.",
+          "blocked": false
+        },
+        {
+          "id": "message-1",
+          "sender": "Bà Lan",
+          "time": "08:18",
+          "content": "Chúng tôi yêu cầu người hiến trứng và người mang thai hộ phải là hai người khác nhau.",
+          "blocked": false
+        },
+        {
+          "id": "message-2",
+          "sender": "Đối tượng",
+          "time": "09:02",
+          "content": "Đã lấy trứng.",
+          "blocked": false
+        },
+        {
+          "id": "message-3",
+          "sender": "Đối tượng",
+          "time": "09:05",
+          "content": "Đã cấy phôi.",
+          "blocked": false
+        },
+        {
+          "id": "message-4",
+          "sender": "Đối tượng",
+          "time": "10:21",
+          "content": "Em bé sắp chào đời.",
+          "blocked": false
+        },
+        {
+          "id": "message-5",
+          "sender": "Bà Lan",
+          "time": "11:36",
+          "content": "Chúng tôi muốn gặp trực tiếp người mang thai hộ.",
+          "blocked": false
+        },
+        {
+          "id": "message-6",
+          "sender": "Đối tượng",
+          "time": "11:38",
+          "content": "Người mang thai hộ không đồng ý gặp mặt. Không thể bố trí cuộc gặp.",
+          "blocked": true
+        }
+      ],
+      "polaroid": {
+        "caption": "Con ông N vừa chào đời",
+        "exifData": [
+          {
+            "label": "Ngày chụp",
+            "value": "18/10/2022 06:42"
+          },
+          {
+            "label": "Ngày tải về",
+            "value": "22/11/2022 23:18"
+          },
+          {
+            "label": "Thiết bị",
+            "value": "Galaxy A32 — khác thiết bị báo cáo"
+          },
+          {
+            "label": "Dấu vết mạng",
+            "value": "Ảnh được lưu lại từ mạng; không có dữ liệu camera gốc"
+          }
+        ]
+      },
+      "ledger": {
+        "rows": [
+          {
+            "stage": "Đặt cọc & xét nghiệm tinh trùng",
+            "amount": 120000000
+          },
+          {
+            "stage": "Báo đã lấy trứng & cấy phôi",
+            "amount": 190000000
+          },
+          {
+            "stage": "Báo dưỡng thai tháng thứ 5",
+            "amount": 150000000
+          },
+          {
+            "stage": "Báo chuẩn bị sinh",
+            "amount": 100000000
+          }
+        ],
+        "internalNote": "Người hiến trứng đầu tiên sức khỏe không đạt — hủy lấy trứng. Từ mốc này không có bất kỳ chi phí y tế nào phát sinh.",
+        "internalNoteHidden": true
+      }
+    },
+    "cipherPuzzle": {
+      "type": "CAESAR",
+      "puzzleData": "DGI",
+      "answer": "ADN",
+      "rewardCluePieceId": "dna",
+      "hints": [
+        "Dịch ngược bảng chữ cái.",
+        "Mỗi ký tự đã dịch sang phải 3 vị trí.",
+        "Từ khóa là một xét nghiệm khoa học."
+      ]
+    },
+    "cluePieces": [
+      {
+        "id": "clue-chat",
+        "label": "Tin nhắn Zalo",
+        "sourceEvidenceId": "messages",
+        "content": "Cam kết thụ tinh nhân tạo sinh con trai trọn gói 700 triệu đồng. Thanh toán theo giai đoạn. Chúng tôi yêu cầu người hiến trứng và người mang thai hộ phải là hai người khác nhau. Đã lấy trứng. Đã cấy phôi. Em bé sắp chào đời. Chúng tôi muốn gặp trực tiếp người mang thai hộ. Người mang thai hộ không đồng ý gặp mặt. Không thể bố trí cuộc gặp.",
+        "icon": "chat",
+        "colorTag": "brass"
+      },
+      {
+        "id": "photo-metadata",
+        "label": "Ảnh bé trai",
+        "sourceEvidenceId": "polaroid",
+        "content": "Ngày chụp/tải về không khớp; ảnh lưu từ mạng",
+        "icon": "photo",
+        "colorTag": "brass"
+      },
+      {
+        "id": "bank-total",
+        "label": "Sao kê",
+        "sourceEvidenceId": "ledger",
+        "content": "4 đợt chuyển khoản, tổng 560.000.000 VNĐ",
+        "icon": "ledger",
+        "colorTag": "moss"
+      },
+      {
+        "id": "dna",
+        "label": "Giám định ADN",
+        "sourceEvidenceId": "document",
+        "content": "Không có quan hệ huyết thống với ông N",
+        "icon": "document",
+        "colorTag": "wax"
+      }
+    ],
+    "evidenceBoard": {
+      "links": [],
+      "hypotheses": []
+    },
+    "coop": {
+      "maxPlayers": 4,
+      "shareCluesByDefault": true
+    }
+  },
+  {
+    "id": "case-cn-2025-0721",
+    "code": "CN-2025-0721",
+    "title": "Bí mật gia đình phía sau vụ sát hại người đàn bà bán dâm",
+    "status": "PUBLISHED",
+    "stamp": "RESOLVED",
+    "summary": "Vụ án mạng xảy ra vào rạng sáng 21/7/2025 tại phòng trọ gần ga tàu điện ngầm, nạn nhân là bà Lý Phương (53 tuổi) bị sát hại do tranh cãi tiền mua dâm, hé lộ cuộc đời bươn chải nuôi ba con học cao học.",
+    "coverMeta": {
+      "accessLevel": "Mật",
+      "caseType": "Giết người / Mại dâm",
+      "location": "Phòng trọ gần ga tàu điện ngầm",
+      "date": "2025-07-21"
+    },
+    "difficulty": "HARD",
+    "estimatedMinutes": 45,
+    "focalPoints": [
+      {
+        "id": "fp-1",
+        "order": 1,
+        "question": "Nghi phạm chính trong vụ án sát hại bà Lý Phương là ai?",
+        "acceptedAnswers": [
+          "Bành",
+          "Họ Bành"
+        ],
+        "unlocksSectionId": "overview",
+        "hints": [
+          "Hắn là hộ lý tại một bệnh viện.",
+          "Khoảng cách từ chỗ làm của hắn đến hiện trường chưa đầy 2 km.",
+          "Hắn mang họ Bành, 58 tuổi."
+        ],
+        "solutionExplanation": "Nghi phạm được xác định là Bành, 58 tuổi, làm hộ lý tại một bệnh viện gần hiện trường.",
+        "status": "ACTIVE"
+      },
+      {
+        "id": "fp-2",
+        "order": 2,
+        "question": "Nguyên nhân ban đầu dẫn đến tranh cãi giữa nạn nhân và hung thủ là gì?",
+        "acceptedAnswers": [
+          "Tiền mua dâm",
+          "Tranh cãi 100 nhân dân tệ",
+          "Tăng giá dịch vụ"
+        ],
+        "unlocksSectionId": "scene",
+        "hints": [
+          "Thỏa thuận ban đầu thấp hơn số tiền thực tế phải trả.",
+          "Nạn nhân yêu cầu tăng giá giao dịch.",
+          "Khoản tiền chênh lệch gây tranh cãi là 100 nhân dân tệ."
+        ],
+        "solutionExplanation": "Hai bên ban đầu thỏa thuận 50 nhân dân tệ nhưng sau đó bà Lý yêu cầu tăng lên 150 nhân dân tệ, dẫn đến tranh cãi.",
+        "status": "LOCKED"
+      },
+      {
+        "id": "fp-3",
+        "order": 3,
+        "question": "Ai là người đầu tiên phát hiện nạn nhân bất động và gọi cảnh sát?",
+        "acceptedAnswers": [
+          "Hồ",
+          "Người đàn ông họ Hồ"
+        ],
+        "unlocksSectionId": "testimony",
+        "hints": [
+          "Ông ta là khách quen của bà Lý.",
+          "Nhận được cuộc gọi cầu cứu nhưng lúc đầu tưởng mâu thuẫn thông thường.",
+          "Họ Hồ."
+        ],
+        "solutionExplanation": "Ông Hồ, một khách quen, đã nhận cuộc gọi kêu cứu và sau đó đến phòng trọ, phát hiện nạn nhân tử vong rồi gọi cảnh sát lúc 21h35.",
+        "status": "LOCKED"
+      },
+      {
+        "id": "fp-4",
+        "order": 4,
+        "question": "Ba người con gái của bà Lý đạt học vị cao nhất là gì?",
+        "acceptedAnswers": [
+          "Thạc sĩ và tiến sĩ",
+          "Tiến sĩ",
+          "Thạc sĩ"
+        ],
+        "unlocksSectionId": "documents",
+        "hints": [
+          "Mẹ họ chu cấp toàn bộ tiền ăn học.",
+          "Hai người đầu tốt nghiệp thạc sĩ trường trọng điểm.",
+          "Người út đang học tiến sĩ."
+        ],
+        "solutionExplanation": "Hai người con lớn tốt nghiệp thạc sĩ, con út đang học tiến sĩ nhờ tiền bươn chải của mẹ.",
+        "status": "LOCKED"
+      },
+      {
+        "id": "fp-5",
+        "order": 5,
+        "question": "Ngoài tội cố ý giết người và trộm cắp tài sản, nghi phạm còn bị truy tố thêm tội gì?",
+        "acceptedAnswers": [
+          "Lây lan bệnh truyền nhiễm qua đường tình dục",
+          "Lây lan bệnh truyền nhiễm"
+        ],
+        "unlocksSectionId": "cipher",
+        "hints": [
+          "Nghi phạm nhiễm HIV từ năm 2020.",
+          "Hắn quan hệ tình dục không sử dụng biện pháp bảo vệ.",
+          "Liên quan đến bệnh truyền nhiễm."
+        ],
+        "solutionExplanation": "Viện kiểm sát truy tố Bành về tội cố ý giết người, trộm cắp tài sản và lây lan bệnh truyền nhiễm qua đường tình dục do mang HIV từ năm 2020.",
+        "status": "LOCKED"
+      }
+    ],
+    "crimeScene": {
+      "layout": "Phòng trọ chật hẹp gần ga tàu điện ngầm với sàn nhà hỗn loạn, vết máu và các vật dụng bị xáo trộn.",
+      "hotspots": [
+        {
+          "id": "hs-1",
+          "label": "Thiết bị giám sát",
+          "description": "Camera ghi lại thời gian Bành ở trong phòng trọ hơn 40 phút.",
+          "x": 20,
+          "y": 30,
+          "cluePieceId": "clue-1"
+        },
+        {
+          "id": "hs-2",
+          "label": "Túi xách nạn nhân",
+          "description": "Bên trong mất 300 nhân dân tệ, căn cước công dân và thẻ ngân hàng.",
+          "x": 50,
+          "y": 60,
+          "cluePieceId": "clue-2"
+        }
+      ]
+    },
+    "suspects": [
+      {
+        "id": "sus-1",
+        "name": "Bành",
+        "role": "Hộ lý bệnh viện / Nghi phạm chính",
+        "status": "Đang nghi vấn",
+        "testimony": [
+          {
+            "id": "test-1",
+            "time": "20:00 ngày 20/7/2025",
+            "text": "Gặp nạn nhân tại ga tàu điện ngầm và thỏa thuận dịch vụ giá 50 nhân dân tệ.",
+            "contradiction": "Không đồng ý trả thêm tiền khi nạn nhân đổi giá lên 150 nhân dân tệ."
+          },
+          {
+            "id": "test-2",
+            "time": "23:00 ngày 20/7/2025",
+            "text": "Bị bắt giữ tại gần một nhà ga trong khu vực.",
+            "contradiction": "Mang theo thư tuyệt mệnh và bị phát hiện nhiễm HIV."
+          }
+        ]
+      }
+    ],
+    "secretDocuments": {
+      "messages": [
+        {
+          "id": "msg-1",
+          "sender": "Trần Nhiên",
+          "time": "02:30 21/7/2025",
+          "content": "Nhận được cuộc gọi từ cảnh sát thông báo mẹ đã bị sát hại.",
+          "blocked": false
+        }
+      ],
+      "polaroid": {
+        "caption": "Căn hộ ba phòng ngủ rộng khoảng 90m2 của bà Lý",
+        "exifData": [
+          {
+            "label": "Địa điểm",
+            "value": "Thành phố lớn"
+          },
+          {
+            "label": "Mục đích",
+            "value": "An hưởng tuổi già và cho con học tập"
+          }
+        ],
+        "imageUrl": "https://example.com/apartment.jpg"
+      },
+      "ledger": {
+        "rows": [
+          {
+            "stage": "Sinh hoạt phí gửi con út",
+            "amount": 1000,
+            "hidden": false
+          },
+          {
+            "stage": "Cho con gái thứ hai vay",
+            "amount": 100000,
+            "hidden": false
+          }
+        ],
+        "internalNote": "Gần một triệu nhân dân tệ tiết kiệm được tích lũy từ công việc mạo hiểm.",
+        "internalNoteHidden": false
+      }
+    },
+    "cipherPuzzle": {
+      "type": "CAESAR",
+      "puzzleData": "BANH",
+      "answer": "BANH",
+      "rewardCluePieceId": "clue-3",
+      "hints": [
+        "Đây là họ của nghi phạm.",
+        "Có 4 chữ cái.",
+        "Làm hộ lý tại bệnh viện."
+      ]
+    },
+    "cluePieces": [
+      {
+        "id": "clue-1",
+        "label": "Thời gian lưu trú",
+        "sourceEvidenceId": "hs-1",
+        "content": "Camera giám sát xác nhận Bành ở trong phòng trọ hơn 40 phút.",
+        "icon": "clock",
+        "colorTag": "red"
+      },
+      {
+        "id": "clue-2",
+        "label": "Tài sản bị chiếm đoạt",
+        "sourceEvidenceId": "hs-2",
+        "content": "Mất 300 nhân dân tệ, căn cước công dân và thẻ ngân hàng.",
+        "icon": "wallet",
+        "colorTag": "blue"
+      },
+      {
+        "id": "clue-3",
+        "label": "Thư tuyệt mệnh",
+        "sourceEvidenceId": "cipherPuzzle",
+        "content": "Nghi phạm viết thư tuyệt mệnh vài ngày trước vụ án, đề cập gánh nặng cuộc sống.",
+        "icon": "document",
+        "colorTag": "yellow"
+      }
+    ],
+    "evidenceBoard": {
+      "links": [
+        {
+          "id": "link-1",
+          "fromType": "CLUE",
+          "fromId": "clue-1",
+          "toType": "SUSPECT",
+          "toId": "sus-1",
+          "valid": true
+        },
+        {
+          "id": "link-2",
+          "fromType": "CLUE",
+          "fromId": "clue-2",
+          "toType": "SUSPECT",
+          "toId": "sus-1",
+          "valid": true
+        }
+      ],
+      "hypotheses": [
+        {
+          "id": "hyp-1",
+          "text": "Nghi phạm Bành ra tay do tranh chấp tiền mua dâm và lo sợ bị bại lộ hành vi.",
+          "confidence": "Có khả năng cao",
+          "author": "Đội điều tra"
+        }
+      ]
+    },
+    "coop": {
+      "maxPlayers": 5,
+      "shareCluesByDefault": true
+    }
+  }
+]
