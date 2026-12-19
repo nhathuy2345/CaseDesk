@@ -1154,59 +1154,6 @@ button:active { transform: scale(.98); }
   color: #815d27;
   line-height: 1.45;
 }
-.cipher-key-gate {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: .75rem;
-  align-items: end;
-  margin-top: 1rem;
-  border: 1px solid #9b8058;
-  background: #d8c39a;
-  padding: .85rem;
-}
-.cipher-key-gate > div:first-child {
-  display: flex;
-  flex-direction: column;
-}
-.cipher-key-gate span {
-  color: #815d27;
-  font: 800 11px var(--font-mono), monospace;
-  text-transform: uppercase;
-}
-.cipher-key-gate small {
-  margin-top: .25rem;
-  color: #716b60;
-  font: 400 9px/1.45 var(--font-serif), Georgia, serif;
-}
-.cipher-key-gate > div:nth-child(2) {
-  display: grid;
-  grid-template-columns: 70px 1fr;
-  gap: .45rem;
-}
-.cipher-key-gate input {
-  border: 1px solid #9b8058;
-  background: #efe3c8;
-  padding: .65rem;
-  color: #2a1b12;
-  font: 700 14px var(--font-mono), monospace;
-  text-align: center;
-}
-.cipher-key-gate button {
-  border: 1px solid #2a1b12;
-  background: #2a1b12;
-  padding: .65rem;
-  color: #efe3c8;
-  font: 700 8px var(--font-mono), monospace;
-  text-transform: uppercase;
-}
-.cipher-key-gate p {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--wax);
-  font: 700 8px var(--font-mono), monospace;
-  text-align: left;
-  text-transform: uppercase;
-}
 .cipher-controls { display: grid; grid-template-columns: 1fr auto; gap: .7rem; margin-top: 1.5rem; }
 .cipher-controls input { border: 1px solid #9b8058; background: #efe3c8; padding: .8rem; color: #2a1b12; font: 700 14px var(--font-mono), monospace; text-transform: uppercase; }
 .cipher-controls button { border: 1px solid #2a1b12; background: #2a1b12; padding: .8rem 1.1rem; color: var(--paper); font: 700 9px var(--font-mono), monospace; text-transform: uppercase; }
@@ -1234,9 +1181,7 @@ button:active { transform: scale(.98); }
 .cipher-reveal span, .cipher-reveal small { display: block; color: #716b60; font: 600 8px var(--font-mono), monospace; text-transform: uppercase; }
 .cipher-reveal strong { display: block; margin: .55rem 0; font: 700 13px var(--font-serif), Georgia, serif; }
 @media (max-width: 820px) {
-  .cipher-source-grid,
-  .cipher-key-gate { grid-template-columns: 1fr; }
-  .cipher-key-gate > div:nth-child(2) { grid-template-columns: 70px 1fr; }
+  .cipher-source-grid { grid-template-columns: 1fr; }
 }
 
 /* Secret documents */

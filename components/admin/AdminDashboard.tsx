@@ -25,6 +25,7 @@ import {
 
 type EditorTab =
   | "common"
+  | "answers"
   | "focal"
   | "verdict"
   | "scene"
@@ -42,6 +43,29 @@ type FeedbackItem = {
   topic: string;
   message: string;
   createdAt: string;
+};
+
+type AnalyticsPayload = {
+  totalVisits: number;
+  todayVisits: number;
+  totalPlays: number;
+  totalSolved: number;
+  completionRate: number;
+  cases: {
+    slug: string;
+    title: string;
+    plays: number;
+    solved: number;
+    completionRate: number;
+    ranks: Record<"S" | "A" | "B" | "C", number>;
+  }[];
+  daily: {
+    date: string;
+    visits: number;
+    plays: number;
+    solved: number;
+  }[];
+  storageMode: "redis" | "local";
 };
 
 type CaseFilter = "ALL" | "PUBLISHED" | "DRAFT" | "DELETED";
@@ -89,6 +113,295 @@ function runLogicAudit(caseData: AdminCase): string[] {
     issues.push(`Trùng ID mảnh ghép: ${Array.from(new Set(duplicatePieces)).join(", ")}`);
   }
 
+  return runLogicAuditRemaining(caseData, issues, pieceIds);
+}
+
+function AnswerKeyView({ caseData }: { caseData: AdminCase }) {
+  const [visible, setVisible] = useState(false);
+  const suspect = caseData.suspects.find(
+    (item) => item.id === caseData.verdict.suspectId,
+  );
+  const evidence = caseData.cluePieces.find(
+    (item) => item.id === caseData.verdict.evidenceId,
+  );
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-[#72573a] bg-[#1e140d] p-4">
+        <div>
+          <strong className="font-serif text-sm text-[#ddb75f]">
+            Bảng đáp án từng phần
+          </strong>
+          <p className="mt-1 font-sans text-xs text-[#bda98b]">
+            Chỉ dành cho quản trị viên. Nội dung được tổng hợp từ hồ sơ hiện tại.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setVisible((current) => !current)}
+          className="rounded border border-[#c9a24b] px-3 py-1.5 font-mono text-[10px] uppercase text-[#ddb75f]"
+        >
+          {visible ? "Ẩn đáp án" : "Xem đáp án"}
+        </button>
+      </div>
+
+      {!visible ? (
+        <p className="rounded border border-[#72573a]/70 bg-[#1e140d] p-5 text-center font-sans text-sm text-[#bda98b]">
+          Nhấn “Xem đáp án” để hiển thị đáp án của từng phần.
+        </p>
+      ) : (
+        <>
+          <article className="rounded border border-[#72573a] bg-[#1e140d] p-4">
+            <h3 className="font-serif text-lg text-[#f3e6ce]">Trọng điểm</h3>
+            <div className="mt-3 space-y-3">
+              {caseData.focalPoints.map((point) => (
+                <div
+                  key={point.id}
+                  className="rounded border border-[#72573a]/70 p-3"
+                >
+                  <span className="font-mono text-[10px] uppercase text-[#c9a24b]">
+                    Trọng điểm #{point.order}
+                  </span>
+                  <p className="mt-1 font-sans text-sm text-[#eadcc2]">
+                    {point.question}
+                  </p>
+                  <p className="mt-2 font-sans text-xs text-[#bda98b]">
+                    Đáp án chấp nhận:
+                  </p>
+                  <strong className="font-sans text-sm text-[#ddb75f]">
+                    {point.acceptedAnswers.join(" / ") || "Chưa có đáp án"}
+                  </strong>
+                  <p className="mt-2 font-sans text-xs text-[#bda98b]">
+                    Giải thích:
+                  </p>
+                  <p className="font-sans text-sm text-[#eadcc2]">
+                    {point.solutionExplanation}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article className="rounded border border-[#72573a] bg-[#1e140d] p-4">
+            <h3 className="font-serif text-lg text-[#f3e6ce]">Mật thư</h3>
+            <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <dt className="font-mono text-[10px] uppercase text-[#bda98b]">
+                  Đáp án giải mã
+                </dt>
+                <dd className="mt-1 font-serif text-xl text-[#ddb75f]">
+                  {caseData.cipherPuzzle.answer || "Chưa có đáp án"}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase text-[#bda98b]">
+                  Loại mật thư
+                </dt>
+                <dd className="mt-1 font-sans text-sm text-[#eadcc2]">
+                  {caseData.cipherPuzzle.type}
+                </dd>
+              </div>
+            </dl>
+          </article>
+
+          <article className="rounded border border-[#72573a] bg-[#1e140d] p-4">
+            <h3 className="font-serif text-lg text-[#f3e6ce]">
+              Kết luận cuối cùng
+            </h3>
+            <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+              <div>
+                <dt className="font-mono text-[10px] uppercase text-[#bda98b]">
+                  Nghi phạm đúng
+                </dt>
+                <dd className="mt-1 font-sans text-sm text-[#ddb75f]">
+                  {suspect
+                    ? `${suspect.name} · ${suspect.role}`
+                    : "Chưa cấu hình"}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase text-[#bda98b]">
+                  Hướng giải quyết đúng
+                </dt>
+                <dd className="mt-1 font-sans text-sm text-[#ddb75f]">
+                  {caseData.verdict.correctResolution || "Chưa cấu hình"}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-mono text-[10px] uppercase text-[#bda98b]">
+                  Bằng chứng then chốt
+                </dt>
+                <dd className="mt-1 font-sans text-sm text-[#ddb75f]">
+                  {evidence
+                    ? `${evidence.label} · ${evidence.id}`
+                    : "Chưa cấu hình"}
+                </dd>
+              </div>
+            </dl>
+          </article>
+        </>
+      )}
+    </section>
+  );
+}
+
+function AnalyticsView({
+    data,
+    loading,
+    error,
+    onRefresh,
+  }: {
+    data: AnalyticsPayload | null;
+    loading: boolean;
+    error: string;
+    onRefresh: () => void;
+  }) {
+    const maxDaily = Math.max(
+      1,
+      ...(data?.daily.flatMap((item) => [item.visits, item.plays, item.solved]) ??
+        [1]),
+    );
+
+    return (
+      <section className="rounded border border-[#72573a] bg-[#24170f] p-5 text-[#eadcc2]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#72573a]/60 pb-3">
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#c9a24b]">
+              Trung tâm giám sát
+            </span>
+            <h2 className="mt-1 font-serif text-xl font-semibold">
+              Thống kê người truy cập &amp; lượt chơi
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="rounded border border-[#72573a] px-2 py-1 font-mono text-[10px] text-[#bda98b]">
+              {data?.storageMode === "redis"
+                ? "Redis Connected"
+                : "Local Mode"}
+            </span>
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={loading}
+              className="rounded border border-[#c9a24b] px-3 py-1.5 font-sans text-xs text-[#ddb75f]"
+            >
+              {loading ? "Đang tải..." : "Làm mới số liệu"}
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <p className="mt-3 rounded border border-[#9e2a2b] bg-[#9e2a2b]/10 px-3 py-2 font-mono text-xs text-[#efaaa5]">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            ["Lượt truy cập", data?.totalVisits ?? 0],
+            ["Truy cập hôm nay", data?.todayVisits ?? 0],
+            ["Tổng lượt chơi", data?.totalPlays ?? 0],
+            [
+              "Đã phá án (tỷ lệ %)",
+              `${data?.totalSolved ?? 0} (${data?.completionRate ?? 0}%)`,
+            ],
+          ].map(([label, value]) => (
+            <article
+              key={label}
+              className="rounded border border-[#72573a] bg-[#1e140d] p-4"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#bda98b]">
+                {label}
+              </span>
+              <strong className="mt-2 block font-serif text-3xl text-[#ddb75f]">
+                {value}
+              </strong>
+            </article>
+          ))}
+        </div>
+
+        <section className="mt-5 rounded border border-[#72573a] bg-[#1e140d] p-4">
+          <h3 className="font-serif text-lg text-[#f3e6ce]">
+            7 ngày gần nhất
+          </h3>
+          <div className="mt-4 flex h-52 items-end gap-3 border-b border-[#72573a] pb-2">
+            {(data?.daily ?? []).map((item) => (
+              <div
+                key={item.date}
+                className="flex min-w-0 flex-1 items-end justify-center gap-1"
+                title={`${item.date}: ${item.visits} truy cập / ${item.plays} chơi / ${item.solved} phá án`}
+              >
+                {[
+                  ["visits", item.visits, "bg-[#c9a24b]"],
+                  ["plays", item.plays, "bg-[#7a5c3b]"],
+                  ["solved", item.solved, "bg-[#a8c790]"],
+                ].map(([key, value, color]) => (
+                  <span
+                    key={key}
+                    className={`block w-2 rounded-t ${color}`}
+                    style={{ height: `${(Number(value) / maxDaily) * 100}%` }}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 flex gap-3 text-[10px] text-[#bda98b]">
+            <span>● Truy cập</span>
+            <span>● Chơi</span>
+            <span>● Phá án</span>
+          </div>
+          <div className="mt-2 grid grid-cols-7 gap-2 text-center font-mono text-[9px] text-[#846f55]">
+            {(data?.daily ?? []).map((item) => (
+              <span key={item.date}>
+                {new Date(`${item.date}T00:00:00`).toLocaleDateString("vi-VN", {
+                  day: "2-digit",
+                  month: "2-digit",
+                })}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-5 overflow-x-auto rounded border border-[#72573a]">
+          <table className="w-full border-collapse text-left">
+            <thead className="bg-[#1e140d] font-mono text-[10px] uppercase tracking-wider text-[#c9a24b]">
+              <tr>
+                <th className="p-3">Tên hồ sơ</th>
+                <th className="p-3">Lượt chơi</th>
+                <th className="p-3">Lượt phá án</th>
+                <th className="p-3">Tỷ lệ hoàn thành</th>
+                <th className="p-3">Phân bố Rank (S/A/B/C)</th>
+              </tr>
+            </thead>
+            <tbody className="font-sans text-sm">
+              {(data?.cases ?? []).map((item) => (
+                <tr key={item.slug} className="border-t border-[#72573a]/60">
+                  <td className="p-3 font-serif font-semibold">{item.title}</td>
+                  <td className="p-3">{item.plays}</td>
+                  <td className="p-3">{item.solved}</td>
+                  <td className="p-3">{item.completionRate}%</td>
+                  <td className="p-3 font-mono text-xs text-[#ddb75f]">
+                    {item.ranks.S}/{item.ranks.A}/{item.ranks.B}/{item.ranks.C}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {(data?.cases.length ?? 0) === 0 && (
+            <p className="p-5 text-center font-sans text-sm text-[#bda98b]">
+              Chưa có dữ liệu lượt chơi.
+            </p>
+          )}
+        </section>
+      </section>
+    );
+}
+
+function runLogicAuditRemaining(
+  caseData: AdminCase,
+  issues: string[],
+  pieceIds: string[],
+) {
   const pieceSet = new Set(pieceIds);
   for (const hs of caseData.crimeScene.hotspots) {
     if (!pieceSet.has(hs.cluePieceId)) {
@@ -157,11 +470,17 @@ export default function AdminDashboard() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [caseFilter, setCaseFilter] = useState<CaseFilter>("ALL");
-  const [adminView, setAdminView] = useState<"editor" | "feedback">("editor");
+  const [adminView, setAdminView] = useState<
+    "editor" | "feedback" | "analytics"
+  >("editor");
   const [feedbackList, setFeedbackList] = useState<FeedbackItem[]>([]);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedbackTopic, setFeedbackTopic] = useState("ALL");
   const [showRawJson, setShowRawJson] = useState(false);
+  const [analyticsData, setAnalyticsData] =
+    useState<AnalyticsPayload | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [analyticsError, setAnalyticsError] = useState("");
 
   async function loadCases() {
     try {
@@ -196,6 +515,28 @@ export default function AdminDashboard() {
       );
     } finally {
       setFeedbackLoading(false);
+    }
+
+  }
+
+  async function loadAnalytics() {
+    setAnalyticsLoading(true);
+    setAnalyticsError("");
+    try {
+      const response = await fetch("/api/analytics", { cache: "no-store" });
+      const payload = (await response.json()) as AnalyticsPayload & {
+        error?: string;
+      };
+      if (!response.ok) throw new Error(payload.error);
+      setAnalyticsData(payload);
+    } catch (loadError) {
+      setAnalyticsError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Không thể tải dữ liệu thống kê.",
+      );
+    } finally {
+      setAnalyticsLoading(false);
     }
   }
 
@@ -421,6 +762,16 @@ export default function AdminDashboard() {
           >
             Phản hồi ({feedbackList.length})
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAdminView("analytics");
+              void loadAnalytics();
+            }}
+            className={adminView === "analytics" ? "admin-primary" : ""}
+          >
+            THỐNG KÊ
+          </button>
           <button type="button" onClick={() => setPreview(true)} disabled={!previewCase}>
             Xem trước
           </button>
@@ -496,7 +847,14 @@ export default function AdminDashboard() {
         </aside>
 
         <section className="admin-main">
-          {adminView === "feedback" ? (
+          {adminView === "analytics" ? (
+            <AnalyticsView
+              data={analyticsData}
+              loading={analyticsLoading}
+              error={analyticsError}
+              onRefresh={() => void loadAnalytics()}
+            />
+          ) : adminView === "feedback" ? (
             <section className="rounded border border-[#72573a] bg-[#24170f] p-5 text-[#eadcc2]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#72573a]/60 pb-3">
                 <div>
@@ -647,6 +1005,7 @@ export default function AdminDashboard() {
                   <nav className="admin-tabs">
                     {([
                       ["common", "Tổng quan"],
+                      ["answers", "Đáp án từng phần"],
                       ["focal", "Trọng điểm"],
                       ["verdict", "Kết luận"],
                       ["scene", "Hiện trường"],
@@ -677,6 +1036,8 @@ export default function AdminDashboard() {
                         <CoverMetaEditor value={draft.coverMeta} onChange={(coverMeta) => updateDraft({ coverMeta })} />
                       </div>
                     )}
+
+                    {tab === "answers" && <AnswerKeyView caseData={draft} />}
 
                     {tab === "focal" && (
                       <FocalPointsEditor

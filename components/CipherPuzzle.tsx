@@ -16,9 +16,6 @@ export default function CipherPuzzle({
   const [unlocked, setUnlocked] = useState(false);
   const [error, setError] = useState(false);
   const [hintLevel, setHintLevel] = useState(0);
-  const [keyInput, setKeyInput] = useState("");
-  const [keyDiscovered, setKeyDiscovered] = useState(false);
-  const [keyError, setKeyError] = useState(false);
   const [revealedSources, setRevealedSources] = useState<string[]>([]);
   const puzzle = caseData.cipherPuzzle ?? {
     type: "CAESAR" as const,
@@ -31,7 +28,6 @@ export default function CipherPuzzle({
       "Từ khóa là một xét nghiệm khoa học.",
     ] as [string, string, string],
   };
-  const shiftKey = Math.max(1, caseData.questions.length);
   const codePin = caseData.code.match(/(\d{4})$/)?.[1];
   const dateMatch = caseData.summary.match(/(\d{1,2})\/(\d{4})/);
   const unlockPin =
@@ -78,19 +74,15 @@ export default function CipherPuzzle({
   useEffect(() => {
     try {
       const stored = localStorage.getItem(`casedesk-cipher-${slug}`);
-      const storedKey = localStorage.getItem(`casedesk-cipher-key-${slug}`);
-      if (storedKey === String(shiftKey)) setKeyDiscovered(true);
       if (stored) {
         const parsed = JSON.parse(stored) as {
           answer?: string;
-          keyDiscovered?: boolean;
         };
         if (
           parsed.answer?.trim().toUpperCase() ===
           puzzle.answer.trim().toUpperCase()
         ) {
           setUnlocked(true);
-          setKeyDiscovered(Boolean(parsed.keyDiscovered));
         }
       }
     } catch {
@@ -98,28 +90,7 @@ export default function CipherPuzzle({
     }
   }, [slug, puzzle.answer]);
 
-  function discoverKey() {
-    if (keyInput.trim() === String(shiftKey)) {
-      setKeyDiscovered(true);
-      setKeyError(false);
-      try {
-        localStorage.setItem(
-          `casedesk-cipher-key-${slug}`,
-          String(shiftKey),
-        );
-      } catch {
-        // Giữ trạng thái trong phiên hiện tại.
-      }
-    } else {
-      setKeyError(true);
-    }
-  }
-
   function solve() {
-    if (!keyDiscovered) {
-      setKeyError(true);
-      return;
-    }
     if (
       answer.trim().toUpperCase() ===
       puzzle.answer.trim().toUpperCase()
@@ -131,7 +102,6 @@ export default function CipherPuzzle({
           `casedesk-cipher-${slug}`,
           JSON.stringify({
             answer: puzzle.answer.trim().toUpperCase(),
-            keyDiscovered: true,
             unlockPin,
           }),
         );
@@ -209,33 +179,6 @@ export default function CipherPuzzle({
           })}
         </div>
 
-        <div className="cipher-key-gate">
-          <div>
-            <span>Shift Key</span>
-            <small>Tìm con số khóa từ các nguồn bằng chứng trên.</small>
-          </div>
-          <div>
-            <input
-              value={keyInput}
-              onChange={(event) => {
-                setKeyInput(event.target.value.replace(/\D/g, "").slice(0, 2));
-                setKeyError(false);
-              }}
-              inputMode="numeric"
-              maxLength={2}
-              placeholder="??"
-              aria-label="Shift Key"
-              disabled={keyDiscovered}
-            />
-            <button type="button" onClick={discoverKey} disabled={keyDiscovered}>
-              {keyDiscovered ? "Đã xác nhận khóa" : "Xác nhận khóa"}
-            </button>
-          </div>
-          {keyError && (
-            <p>Chìa khóa chưa khớp. Hãy soi lại mục 01, 02 hoặc 03.</p>
-          )}
-        </div>
-
         <div className="cipher-controls">
           <input
             value={answer}
@@ -249,9 +192,8 @@ export default function CipherPuzzle({
                 : "Nhập từ đã giải..."
             }
             aria-label="Đáp án mật thư"
-            disabled={!keyDiscovered}
           />
-          <button type="button" onClick={solve} disabled={!keyDiscovered}>
+          <button type="button" onClick={solve}>
             Giải mã
           </button>
         </div>

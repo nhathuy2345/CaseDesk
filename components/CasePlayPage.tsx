@@ -8,6 +8,7 @@ import {
   adaptCaseToSuspects,
   clueFromPiece,
 } from "@/lib/case-adapter";
+import { postAnalyticsEvent } from "@/lib/analytics-client";
 import {
   playPaperFlip,
   playPinClick,
@@ -98,6 +99,20 @@ export default function CasePlayPage({ slug }: { slug: string }) {
     }
     void loadCase();
   }, [slug]);
+
+  useEffect(() => {
+    if (!caseData) return;
+    const playKey = `casedesk-analytics-play-${slug}`;
+    try {
+      if (sessionStorage.getItem(playKey)) return;
+      sessionStorage.setItem(playKey, "1");
+    } catch {
+      // Tracking is optional and must not interrupt gameplay.
+    }
+    void postAnalyticsEvent({ event: "case_play", slug }).catch(
+      () => undefined,
+    );
+  }, [caseData, slug]);
 
   useEffect(() => {
     if (!("BroadcastChannel" in window)) return;
@@ -503,6 +518,11 @@ export default function CasePlayPage({ slug }: { slug: string }) {
               setSolved(true);
               setRank(earnedRank);
               void pushCoopState({ solved: true, rank: earnedRank });
+              void postAnalyticsEvent({
+                event: "case_solved",
+                slug,
+                rank: earnedRank,
+              }).catch(() => undefined);
             }}
             onReset={() => {
               setSolved(false);

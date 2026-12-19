@@ -1,0 +1,19 @@
+{
+  "totalVisits": 1,
+  "todayVisits": 0,
+  "totalPlays": 0,
+  "totalSolved": 0,
+  "casePlays": {},
+  "caseSolved": {},
+  "caseRanks": {},
+  "daily": {
+    "2026-12-19": {
+      "visits": 1,
+      "plays": 0,
+      "solved": 0
+    }
+  },
+  "seen": {
+    "seen:2026-12-19:visitor-mxtxlj5e-9g3xbrdv": true
+  }
+}

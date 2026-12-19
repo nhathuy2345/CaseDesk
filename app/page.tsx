@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { CaseData, Rank } from "@/data/case";
 import GameLanding from "@/components/GameLanding";
+import { postAnalyticsEvent } from "@/lib/analytics-client";
 
 type Progress = Record<
   string,
@@ -15,6 +16,17 @@ export default function Home() {
   const [storageError, setStorageError] = useState("");
 
   useEffect(() => {
+    const visitKey = "casedesk-analytics-visit-recorded";
+    try {
+      if (!sessionStorage.getItem(visitKey)) {
+        void postAnalyticsEvent({ event: "visit" })
+          .then(() => sessionStorage.setItem(visitKey, "1"))
+          .catch(() => undefined);
+      }
+    } catch {
+      void postAnalyticsEvent({ event: "visit" }).catch(() => undefined);
+    }
+
     async function loadPublishedCases() {
       try {
         const response = await fetch("/api/cases", { cache: "no-store" });
