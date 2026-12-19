@@ -20,11 +20,13 @@ import {
   FocalPointsEditor,
   PiecesEditor,
   SuspectsEditor,
+  VerdictEditor,
 } from "./AdminSectionEditors";
 
 type EditorTab =
   | "common"
   | "focal"
+  | "verdict"
   | "scene"
   | "suspects"
   | "documents"
@@ -108,6 +110,28 @@ function runLogicAudit(caseData: AdminCase): string[] {
   }
   if (caseData.secretDocuments.ledger.rows.length === 0) {
     issues.push("Sao kê giao dịch chưa có dòng dữ liệu nào.");
+  }
+  if (
+    caseData.verdict.suspectId &&
+    !caseData.suspects.some(
+      (suspect) => suspect.id === caseData.verdict.suspectId,
+    )
+  ) {
+    issues.push("Kết luận trỏ tới nghi phạm không tồn tại.");
+  }
+  if (
+    caseData.verdict.evidenceId &&
+    !pieceSet.has(caseData.verdict.evidenceId)
+  ) {
+    issues.push("Kết luận trỏ tới bằng chứng không tồn tại.");
+  }
+  if (
+    caseData.verdict.correctResolution &&
+    !caseData.verdict.resolutionChoices.includes(
+      caseData.verdict.correctResolution,
+    )
+  ) {
+    issues.push("Hướng giải quyết đúng không nằm trong danh sách phương án.");
   }
   return issues;
 }
@@ -624,6 +648,7 @@ export default function AdminDashboard() {
                     {([
                       ["common", "Tổng quan"],
                       ["focal", "Trọng điểm"],
+                      ["verdict", "Kết luận"],
                       ["scene", "Hiện trường"],
                       ["suspects", "Nghi phạm"],
                       ["documents", "Tài liệu bí mật"],
@@ -657,6 +682,14 @@ export default function AdminDashboard() {
                       <FocalPointsEditor
                         items={draft.focalPoints}
                         onChange={(focalPoints) => updateDraft({ focalPoints })}
+                      />
+                    )}
+                    {tab === "verdict" && (
+                      <VerdictEditor
+                        value={draft.verdict}
+                        suspects={draft.suspects}
+                        cluePieces={draft.cluePieces}
+                        onChange={(verdict) => updateDraft({ verdict })}
                       />
                     )}
                     {tab === "scene" && (
@@ -758,10 +791,35 @@ export default function AdminDashboard() {
             <div className="admin-preview-workspace">
               <EvidenceArtifacts
                 caseData={previewCase}
+                slug={previewCase.slug}
                 pinnedIds={[]}
+                pinnedCount={0}
+                interrogationHits={0}
+                previewMode
                 onPin={() => undefined}
               />
-              <DetectiveDesk caseData={previewCase} slug={previewCase.slug} />
+              <DetectiveDesk
+                caseData={previewCase}
+                slug={previewCase.slug}
+                cipherConnected
+                pinnedClues={[
+                  previewCase.polaroid.clue,
+                  previewCase.bank.clue,
+                  previewCase.document.clue,
+                  ...previewCase.chat.entries.map((entry, index) => ({
+                    id: `preview-chat-${index}`,
+                    label: `Lời khai ${index + 1}`,
+                    detail: entry.text,
+                  })),
+                ]}
+                completedFolders={{
+                  overview: true,
+                  scene: true,
+                  testimony: true,
+                  documents: true,
+                  cipher: true,
+                }}
+              />
             </div>
           )}
         </div>

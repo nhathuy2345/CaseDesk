@@ -88,6 +88,13 @@ function buildPrompt(
     "Mọi id phải duy nhất; order focalPoints phải liên tục.",
     "unlocksSectionId chỉ được dùng một trong: overview, scene, testimony, documents, cipher, board.",
     "acceptedAnswers phải chứa đáp án đúng.",
+    "Mỗi focalPoint phải có type là text hoặc choice.",
+    "Nếu type=choice thì choices phải có ít nhất 2 phương án và acceptedAnswers nằm trong choices.",
+    "verdict.suspectId phải trỏ tới suspect có thật.",
+    "verdict.evidenceId phải trỏ tới cluePiece có thật.",
+    "verdict.correctResolution phải nằm trong verdict.resolutionChoices.",
+    "verdict.resolutionChoices phải có ít nhất 2 phương án.",
+    "CrimeScene hotspots phải trỏ tới cluePiece có thật.",
     "Mỗi focalPoint phải có đúng 3 hints.",
     "Tất cả cluePieceId trong crimeScene và cipherPuzzle phải tồn tại trong cluePieces.",
   ];

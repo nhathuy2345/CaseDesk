@@ -59,6 +59,15 @@ export function adaptCaseToPuzzlePieces(caseData: CaseData): PuzzlePiece[] {
 }
 
 export function adaptCaseToSuspects(caseData: CaseData): SuspectProfile[] {
+  if (caseData.suspects && caseData.suspects.length > 0) {
+    return caseData.suspects.map((suspect) => ({
+      id: suspect.id,
+      name: suspect.name,
+      role: suspect.role,
+      status: suspect.status,
+      testimony: suspect.testimony.map((entry) => entry.text).join(" "),
+    }));
+  }
   return [
     {
       id: "moi-gioi",

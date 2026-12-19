@@ -12,10 +12,15 @@ export default function EvidenceBoard({
   pieces,
   suspects,
   slug,
+  initialBoard,
 }: {
   pieces: PuzzlePiece[];
   suspects: SuspectProfile[];
   slug: string;
+  initialBoard?: {
+    links: { id: string; fromId: string; toId: string; valid: boolean }[];
+    hypotheses: Hypothesis[];
+  };
 }) {
   const [positions, setPositions] = useState<BoardPosition[]>([]);
   const [links, setLinks] = useState<Link[]>([]);
@@ -30,7 +35,18 @@ export default function EvidenceBoard({
   useEffect(() => {
     try {
       const stored = localStorage.getItem(`casedesk-board-${slug}`);
-      if (!stored) return;
+      if (!stored) {
+        if (initialBoard) {
+          setLinks(
+            initialBoard.links.map((link) => ({
+              from: link.fromId,
+              to: link.toId,
+            })),
+          );
+          setHistory(initialBoard.hypotheses);
+        }
+        return;
+      }
       const parsed = JSON.parse(stored) as {
         positions?: BoardPosition[];
         links?: Link[];
@@ -42,7 +58,7 @@ export default function EvidenceBoard({
     } catch {
       // Lỗi lưu bảng điều tra được hiển thị bằng trạng thái giao diện mặc định.
     }
-  }, [slug]);
+  }, [slug, initialBoard]);
 
   const pieceMap = useMemo(
     () => new Map(pieces.map((piece) => [piece.id, piece])),

@@ -2,11 +2,21 @@ import type { CaseData } from "@/data/case";
 import type { AdminCase } from "./admin-case-schema";
 
 export function adaptLegacyCaseToAdminCase(caseData: CaseData): AdminCase {
+  const resolutionChoices = [
+    ...(caseData.questions[1]?.choices ??
+      caseData.questions[1]?.acceptedAnswers ??
+      []),
+  ];
+  if (resolutionChoices.length < 2) {
+    resolutionChoices.push("Chưa xác định");
+  }
   const focalPoints: AdminCase["focalPoints"] = caseData.questions.map(
     (question, index) => ({
       id: `focal-${index + 1}`,
       order: index + 1,
       question: question.prompt,
+      type: question.type,
+      choices: question.choices,
       acceptedAnswers: question.acceptedAnswers ?? [],
       unlocksSectionId:
         index === 0
@@ -47,6 +57,12 @@ export function adaptLegacyCaseToAdminCase(caseData: CaseData): AdminCase {
     difficulty: caseData.difficulty,
     estimatedMinutes: 45,
     focalPoints,
+    verdict: {
+      suspectId: caseData.suspects?.[0]?.id ?? "suspect-1",
+      resolutionChoices,
+      correctResolution: caseData.questions[1]?.acceptedAnswers?.[0] ?? "",
+      evidenceId: caseData.document.clue.id,
+    },
     crimeScene: {
       layout: "Sơ đồ hiện trường điều tra",
       hotspots: [
@@ -260,7 +276,8 @@ export function adaptAdminCaseToLegacyCase(adminCase: AdminCase): CaseData {
     hints: focalPoints[0]?.hints ?? ["", "", ""],
     questions: focalPoints.map((point) => ({
       prompt: point.question,
-      type: "text",
+      type: point.type,
+      choices: point.choices,
       acceptedAnswers: point.acceptedAnswers,
     })),
     cipherPuzzle: {
@@ -269,6 +286,62 @@ export function adaptAdminCaseToLegacyCase(adminCase: AdminCase): CaseData {
       answer: adminCase.cipherPuzzle.answer,
       rewardCluePieceId: adminCase.cipherPuzzle.rewardCluePieceId,
       hints: adminCase.cipherPuzzle.hints,
+    },
+    crimeScene: {
+      hotspots: adminCase.crimeScene.hotspots.map((hotspot) => {
+        const piece =
+          adminCase.cluePieces.find(
+            (item) => item.id === hotspot.cluePieceId,
+          ) ?? adminCase.cluePieces[0];
+        return {
+          id: hotspot.id,
+          label: hotspot.label,
+          description: hotspot.description,
+          x: hotspot.x,
+          y: hotspot.y,
+          clue: {
+            id: piece.id,
+            label: piece.label,
+            detail: piece.content,
+          },
+        };
+      }),
+    },
+    suspects: adminCase.suspects.map((suspect) => ({
+      id: suspect.id,
+      name: suspect.name,
+      role: suspect.role,
+      status: suspect.status,
+      testimony: suspect.testimony.map((entry) => ({
+        id: entry.id,
+        time: entry.time,
+        text: entry.text,
+      })),
+    })),
+    verdict: {
+      suspectId: adminCase.verdict.suspectId,
+      resolutionChoices: adminCase.verdict.resolutionChoices,
+      correctResolution: adminCase.verdict.correctResolution,
+      evidenceId: adminCase.verdict.evidenceId,
+    },
+    evidenceBoard: {
+      links: adminCase.evidenceBoard.links
+        .filter(
+          (link) =>
+            link.fromType === "CLUE" && link.toType === "CLUE",
+        )
+        .map((link) => ({
+          id: link.id,
+          fromId: link.fromId,
+          toId: link.toId,
+          valid: link.valid,
+        })),
+      hypotheses: adminCase.evidenceBoard.hypotheses.map((item) => ({
+        id: item.id,
+        text: item.text,
+        confidence: item.confidence,
+        author: item.author,
+      })),
     },
     report: {
       summary: adminCase.summary,

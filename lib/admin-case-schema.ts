@@ -10,6 +10,8 @@ export const focalPointSchema = z.object({
   id: z.string().min(1),
   order: z.number().int().positive(),
   question: z.string().min(1),
+  type: z.enum(["text", "choice"]).default("text"),
+  choices: z.array(z.string().min(1)).optional(),
   acceptedAnswers: z.array(z.string().min(1)).min(1),
   unlocksSectionId: z.enum([
     "overview",
@@ -27,6 +29,20 @@ export const focalPointSchema = z.object({
   solutionExplanation: z.string().min(1),
   status: z.enum(["LOCKED", "ACTIVE", "SOLVED", "VIEWED_SOLUTION"]),
 });
+
+export const verdictSchema = z
+  .object({
+    suspectId: z.string(),
+    resolutionChoices: z.array(z.string()).default([]),
+    correctResolution: z.string(),
+    evidenceId: z.string(),
+  })
+  .default({
+    suspectId: "",
+    resolutionChoices: [],
+    correctResolution: "",
+    evidenceId: "",
+  });
 
 export const crimeSceneSchema = z.object({
   layout: z.string().min(1),
@@ -145,6 +161,7 @@ export const adminCaseSchema = z
     difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
     estimatedMinutes: z.number().int().positive(),
     focalPoints: z.array(focalPointSchema).min(1),
+    verdict: verdictSchema,
     crimeScene: crimeSceneSchema,
     suspects: z.array(suspectSchema).min(1),
     secretDocuments: secretDocumentsSchema,
@@ -176,6 +193,7 @@ export const adminCaseSchema = z
           path: ["focalPoints", index, "unlocksSectionId"],
           message: "unlocksSectionId không tồn tại",
         });
+
       }
       if (point.order !== index + 1) {
         ctx.addIssue({
@@ -184,7 +202,69 @@ export const adminCaseSchema = z
           message: "order phải liên tục từ 1",
         });
       }
+      if (point.type === "choice") {
+        if (!point.choices || point.choices.length < 2) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["focalPoints", index, "choices"],
+            message: "Câu hỏi choice cần ít nhất 2 phương án",
+          });
+        } else if (
+          point.acceptedAnswers.some(
+            (answer) => !point.choices!.includes(answer),
+          )
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["focalPoints", index, "acceptedAnswers"],
+            message: "Đáp án chấp nhận phải nằm trong choices",
+          });
+        }
+      }
     });
+
+    if (
+      caseData.verdict.suspectId &&
+      !suspectIds.has(caseData.verdict.suspectId)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["verdict", "suspectId"],
+        message: "suspectId không tồn tại",
+      });
+    }
+    if (
+      caseData.verdict.evidenceId &&
+      !clueIds.has(caseData.verdict.evidenceId)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["verdict", "evidenceId"],
+        message: "evidenceId không tồn tại",
+      });
+    }
+    if (
+      caseData.verdict.correctResolution &&
+      !caseData.verdict.resolutionChoices.includes(
+        caseData.verdict.correctResolution,
+      )
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["verdict", "correctResolution"],
+        message: "correctResolution phải nằm trong resolutionChoices",
+      });
+    }
+    if (
+      caseData.verdict.resolutionChoices.length > 0 &&
+      caseData.verdict.resolutionChoices.length < 2
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["verdict", "resolutionChoices"],
+        message: "resolutionChoices cần ít nhất 2 phương án",
+      });
+    }
 
     caseData.crimeScene.hotspots.forEach((hotspot, index) => {
       if (!clueIds.has(hotspot.cluePieceId)) {
@@ -262,6 +342,7 @@ export function createBlankAdminCase(): AdminCase {
         id: "focal-1",
         order: 1,
         question: "",
+        type: "text",
         acceptedAnswers: [""],
         unlocksSectionId: "documents",
         hints: ["", "", ""],
@@ -269,6 +350,12 @@ export function createBlankAdminCase(): AdminCase {
         status: "ACTIVE",
       },
     ],
+    verdict: {
+      suspectId: "suspect-1",
+      resolutionChoices: ["Lừa đảo chiếm đoạt tài sản"],
+      correctResolution: "Lừa đảo chiếm đoạt tài sản",
+      evidenceId: "clue-1",
+    },
     crimeScene: {
       layout: "Sơ đồ hiện trường",
       hotspots: [],

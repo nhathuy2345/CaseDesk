@@ -1,32 +1,40 @@
 "use client";
 
-export default function HintDrawer({
-  hints,
-  used,
-  onReveal,
-}: {
+import { useTranslation } from "react-i18next";
+import AdHintButton from "@/components/AdHintButton";
+
+interface HintDrawerProps {
   hints: string[];
   used: number;
-  onReveal: () => void;
-}) {
+  slug: string;
+  onHintGiven: (hintsUsed: number, coins: number) => void;
+}
+
+export default function HintDrawer({ hints, used, slug, onHintGiven }: HintDrawerProps) {
+  const { t } = useTranslation();
+  const maxHints = 3;
+
   return (
     <aside className="hint-drawer">
       <div className="hint-drawer-heading">
-        <span>Ngăn gợi ý</span>
-        <small>Mở từng cấp sẽ ảnh hưởng xếp hạng</small>
+        <span>{t("hints.title")}</span>
+        <small>{t("hints.used", { used, max: maxHints })}</small>
       </div>
       {hints.slice(0, used).map((hint, index) => (
         <article key={hint} className="hint-level">
-          <span>Cấp {index + 1}</span>
+          <span>{t("hints.hint_1").replace("1", String(index + 1))}</span>
           <p>{hint}</p>
         </article>
       ))}
-      {used < hints.length ? (
-        <button type="button" onClick={onReveal}>
-          Mở gợi ý cấp {used + 1}
-        </button>
+      {used < maxHints ? (
+        <AdHintButton
+          slug={slug}
+          hintsUsed={used}
+          maxHints={maxHints}
+          onHintGiven={onHintGiven}
+        />
       ) : (
-        <p className="hint-empty">Đã mở toàn bộ gợi ý.</p>
+        <p className="hint-empty">{t("hints.hint_unlocked")}</p>
       )}
     </aside>
   );

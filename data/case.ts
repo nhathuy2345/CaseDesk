@@ -62,6 +62,38 @@ export type CaseData = {
     reaction: string;
     bonusClue?: Clue;
   }[];
+  suspects?: {
+    id: string;
+    name: string;
+    role: string;
+    status: "Đang nghi vấn" | "Cần đối chiếu" | "Đã loại trừ";
+    testimony: { id: string; time: string; text: string }[];
+  }[];
+  crimeScene?: {
+    hotspots: {
+      id: string;
+      label: string;
+      description: string;
+      x: number;
+      y: number;
+      clue: Clue;
+    }[];
+  };
+  verdict?: {
+    suspectId: string;
+    resolutionChoices: string[];
+    correctResolution: string;
+    evidenceId: string;
+  };
+  evidenceBoard?: {
+    links: { id: string; fromId: string; toId: string; valid: boolean }[];
+    hypotheses: {
+      id: string;
+      text: string;
+      confidence: string;
+      author: string;
+    }[];
+  };
   report: {
     summary: string;
     timeline: string[];

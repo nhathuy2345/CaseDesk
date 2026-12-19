@@ -76,6 +76,7 @@ export function FocalPointsEditor({
         id: uid("fp"),
         order: nextOrder,
         question: "Câu hỏi trọng điểm mới...",
+        type: "text",
         acceptedAnswers: ["đáp án mẫu"],
         unlocksSectionId: "documents",
         hints: ["Gợi ý 1", "Gợi ý 2", "Gợi ý 3"],
@@ -133,6 +134,40 @@ export function FocalPointsEditor({
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className={labelClass}>
+              <span>Kiểu câu hỏi</span>
+              <select
+                className={inputClass}
+                value={fp.type}
+                onChange={(e) =>
+                  updateItem(index, {
+                    type: e.target.value as "text" | "choice",
+                  })
+                }
+              >
+                <option value="text">Nhập đáp án</option>
+                <option value="choice">Chọn phương án</option>
+              </select>
+            </label>
+            {fp.type === "choice" && (
+              <label className={labelClass}>
+                <span>Phương án (phân cách bằng dấu phẩy)</span>
+                <input
+                  className={inputClass}
+                  value={(fp.choices ?? []).join(", ")}
+                  onChange={(e) =>
+                    updateItem(index, {
+                      choices: e.target.value
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                />
+              </label>
+            )}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={labelClass}>
               <span>Đáp án chấp nhận (phân cách bằng dấu phẩy)</span>
               <input
                 className={inputClass}
@@ -145,6 +180,7 @@ export function FocalPointsEditor({
                       .filter(Boolean),
                   })
                 }
+
               />
             </label>
             <label className={labelClass}>
@@ -196,6 +232,86 @@ export function FocalPointsEditor({
           </label>
         </div>
       ))}
+    </div>
+  );
+}
+
+export function VerdictEditor({
+  value,
+  suspects,
+  cluePieces,
+  onChange,
+}: {
+  value: AdminCase["verdict"];
+  suspects: AdminCase["suspects"];
+  cluePieces: AdminCase["cluePieces"];
+  onChange: (next: AdminCase["verdict"]) => void;
+}) {
+  return (
+    <div className="space-y-4">
+      <div className={cardClass}>
+        <strong className="font-serif text-sm text-[#ddb75f]">
+          Cấu hình kết luận 3 bước
+        </strong>
+        <label className={labelClass}>
+          <span>Nghi phạm đúng</span>
+          <select
+            className={inputClass}
+            value={value.suspectId}
+            onChange={(e) =>
+              onChange({ ...value, suspectId: e.target.value })
+            }
+          >
+            {suspects.map((suspect) => (
+              <option key={suspect.id} value={suspect.id}>
+                {suspect.name} · {suspect.role}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={labelClass}>
+          <span>Phương án hướng giải quyết (phân cách bằng dấu phẩy)</span>
+          <input
+            className={inputClass}
+            value={value.resolutionChoices.join(", ")}
+            onChange={(e) =>
+              onChange({
+                ...value,
+                resolutionChoices: e.target.value
+                  .split(",")
+                  .map((item) => item.trim())
+                  .filter(Boolean),
+              })
+            }
+          />
+        </label>
+        <label className={labelClass}>
+          <span>Hướng giải quyết đúng</span>
+          <input
+            className={inputClass}
+            value={value.correctResolution}
+            onChange={(e) =>
+              onChange({ ...value, correctResolution: e.target.value })
+            }
+          />
+        </label>
+        <label className={labelClass}>
+          <span>Bằng chứng then chốt đúng</span>
+          <select
+            className={inputClass}
+            value={value.evidenceId}
+            onChange={(e) =>
+              onChange({ ...value, evidenceId: e.target.value })
+            }
+          >
+            {cluePieces.map((piece) => (
+              <option key={piece.id} value={piece.id}>
+                {piece.label} · {piece.id}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
     </div>
   );
 }

@@ -38,7 +38,10 @@ export default function CasePlayPage({ slug }: { slug: string }) {
   const [solved, setSolved] = useState(false);
   const [rank, setRank] = useState<Rank>("C");
   const [currentStep, setCurrentStep] = useState(0);
-  const [activeFolder, setActiveFolder] = useState<DossierFolder>("overview");
+  const [activeFolder, setActiveFolder] = useState<DossierFolder>("board");
+  const [completedFolders, setCompletedFolders] = useState<
+    Partial<Record<DossierFolder, boolean>>
+  >({ overview: true });
   const [storageError, setStorageError] = useState("");
   const [coopRole, setCoopRole] = useState<CoopRole>("ALL");
   const [twistDismissed, setTwistDismissed] = useState(false);
@@ -219,15 +222,55 @@ export default function CasePlayPage({ slug }: { slug: string }) {
     () => (caseData ? adaptCaseToSuspects(caseData) : []),
     [caseData],
   );
-  const pinnedPieces = pieces.filter((piece) =>
-    pinned.some((clue) => clue.id === piece.id),
+  const pinnedPieces = useMemo(() => {
+    const regularPieces = pieces.filter((piece) =>
+      pinned.some((clue) => clue.id === piece.id),
+    );
+    const cipherClue = pinned.find((clue) =>
+      clue.id.startsWith("cipher-unlocked-"),
+    );
+    if (!cipherClue) return regularPieces;
+    return [
+      ...regularPieces,
+      {
+        id: cipherClue.id,
+        label: cipherClue.label,
+        detail: cipherClue.detail,
+        source: "Mật thư 05",
+        kind: "document" as const,
+      },
+    ];
+  }, [pieces, pinned]);
+  const cipherConnected = pinned.some((clue) =>
+    clue.id.startsWith("cipher-unlocked-"),
   );
 
-  const handleStepChange = useCallback((step: number) => {
-    setCurrentStep(step);
-    if (step === 1) setActiveFolder("documents");
-    if (step === 2) setActiveFolder("cipher");
+  useEffect(() => {
+    if (!caseData) return;
+    setCompletedFolders((current) => ({
+      ...current,
+      overview: true,
+      scene: pinned.length > 0,
+      testimony: interrogationHits > 0,
+      documents: pinned.some(
+        (clue) => clue.id === caseData.document.clue.id,
+      ),
+      cipher: cipherConnected,
+    }));
+  }, [caseData, pinned, interrogationHits, cipherConnected]);
+
+  const navigateFolder = useCallback((folder: DossierFolder) => {
+    setActiveFolder(folder);
   }, []);
+
+  const handleStepChange = useCallback(
+    (step: number) => {
+      setCurrentStep(step);
+      if (step === 1) navigateFolder("documents");
+      if (step === 2) navigateFolder("cipher");
+    },
+    [navigateFolder],
+  );
 
   if (loading) {
     return <main className="case-loading">Đang mở hồ sơ...</main>;
@@ -268,15 +311,6 @@ export default function CasePlayPage({ slug }: { slug: string }) {
         currentStep={currentStep}
         solved={solved}
       />
-      <DossierFolderNav
-        active={activeFolder}
-        coopRole={coopRole}
-        onChange={(folder) => {
-          playPaperFlip();
-          setActiveFolder(folder);
-        }}
-      />
-
       {storageError && <p className="desk-storage-error">{storageError}</p>}
 
       {showPlotTwist && (
@@ -294,7 +328,7 @@ export default function CasePlayPage({ slug }: { slug: string }) {
             <button
               type="button"
               onClick={() => {
-                setActiveFolder(currentStep >= 2 ? "cipher" : "documents");
+                navigateFolder(currentStep >= 2 ? "cipher" : "documents");
                 setTwistDismissed(true);
               }}
               className="rounded border border-[#c9a24b] bg-[#c9a24b] px-3 py-1.5 font-sans text-xs font-semibold text-[#1e140d]"
@@ -313,6 +347,34 @@ export default function CasePlayPage({ slug }: { slug: string }) {
       )}
 
       <div className="detective-workspace">
+        <aside className="evidence-rail">
+          <div className="evidence-rail-heading">
+            <span>Vật chứng & hồ sơ</span>
+            <strong>Chọn bề mặt điều tra</strong>
+          </div>
+          <DossierFolderNav
+            active={activeFolder}
+            coopRole={coopRole}
+            onChange={(folder) => {
+              playPaperFlip();
+              navigateFolder(folder);
+            }}
+          />
+          <div className="collected-clues">
+            <span>Mảnh ghép đã thu thập</span>
+            <strong>{pinned.length}/{pieces.length}</strong>
+            {pinnedPieces.slice(0, 4).map((piece) => (
+              <button
+                key={piece.id}
+                type="button"
+                onClick={() => togglePin(clueFromPiece(piece))}
+              >
+                {piece.label}
+              </button>
+            ))}
+          </div>
+        </aside>
+
         <section className="dossier-content">
           {!folderAllowed ? (
             <section className="dossier-page rounded border border-[#72573a] bg-[#24170f] p-8 text-center text-[#eadcc2]">
@@ -343,24 +405,44 @@ export default function CasePlayPage({ slug }: { slug: string }) {
           ) : (
             <>
               {activeFolder === "overview" && (
-                <section className="overview dossier-page">
+                <section className="overview dossier-page dossier-case-file">
                   <div className="dossier-page-heading">
                     <span>Hồ sơ điều tra / Tổng quan</span>
                     <h2>{caseData.title}</h2>
                   </div>
-                  <div className="overview-paper">
-                    <div className="overview-stamp">TÓM TẮT VỤ ÁN</div>
+                  <div className="case-file-summary">
+                    <span className="case-file-tag">TÓM TẮT VỤ ÁN</span>
                     <p>{caseData.summary}</p>
-                    <dl>
-                      <div><dt>Mã hồ sơ</dt><dd>{caseData.code}</dd></div>
-                      <div><dt>Mức độ</dt><dd>{caseData.difficulty}</dd></div>
-                      <div><dt>Trọng điểm</dt><dd>{caseData.questions.length}</dd></div>
-                    </dl>
+                  </div>
+                  <div className="case-file-mission">
+                    <span>MỤC TIÊU Điều TRA</span>
+                    <strong>Ghép bằng chứng, xác định động cơ và khép án.</strong>
+                    <div>
+                      <i>01</i>
+                      <p>Quan sát hiện trường và đối chiếu lời khai.</p>
+                    </div>
+                    <div>
+                      <i>02</i>
+                      <p>Đối chiếu tài liệu, dòng tiền và mật thư.</p>
+                    </div>
+                    <div>
+                      <i>03</i>
+                      <p>Chốt kết luận bằng chuỗi lập luận có bằng chứng.</p>
+                    </div>
+                  </div>
+                  <div className="case-file-meta">
+                    <span><small>Mã hồ sơ</small>{caseData.code}</span>
+                    <span><small>Mức độ</small>{caseData.difficulty}</span>
+                    <span><small>Trọng điểm</small>{caseData.questions.length}</span>
                   </div>
                 </section>
               )}
               {activeFolder === "scene" && (
-                <CrimeSceneView caseData={caseData} onPin={togglePin} />
+                <CrimeSceneView
+                  caseData={caseData}
+                  onPin={togglePin}
+                  pinnedIds={pinned.map((item) => item.id)}
+                />
               )}
               {activeFolder === "testimony" && (
                 <SuspectTestimony
@@ -374,14 +456,21 @@ export default function CasePlayPage({ slug }: { slug: string }) {
               {activeFolder === "documents" && (
                 <SecretDocuments
                   caseData={caseData}
+                  slug={slug}
                   pinnedIds={pinned.map((item) => item.id)}
+                  pinnedCount={pinned.length}
+                  interrogationHits={interrogationHits}
                   onPin={togglePin}
                 />
               )}
               {activeFolder === "cipher" && (
                 <CipherPuzzle
                   caseData={caseData}
-                  onUnlock={(clue) => togglePin(clue)}
+                  slug={slug}
+                  onUnlock={(clue) => {
+                    togglePin(clue);
+                    navigateFolder("board");
+                  }}
                 />
               )}
               {activeFolder === "board" && (
@@ -389,6 +478,7 @@ export default function CasePlayPage({ slug }: { slug: string }) {
                   pieces={pinnedPieces.length ? pinnedPieces : pieces}
                   suspects={suspects}
                   slug={slug}
+                  initialBoard={caseData.evidenceBoard}
                 />
               )}
             </>
@@ -400,6 +490,10 @@ export default function CasePlayPage({ slug }: { slug: string }) {
             caseData={caseData}
             slug={slug}
             interrogationHits={interrogationHits}
+            cipherConnected={cipherConnected}
+            pinnedClues={pinned}
+            completedFolders={completedFolders}
+            onNavigateFolder={navigateFolder}
             onStepChange={(step) => {
               handleStepChange(step);
               if (step > 0) void pushCoopState({ currentStep: step });
@@ -417,18 +511,9 @@ export default function CasePlayPage({ slug }: { slug: string }) {
               setPinned([]);
               setInterrogationHits(0);
               setTwistDismissed(false);
-              setActiveFolder("overview");
+              setActiveFolder("board");
             }}
           />
-          <div className="collected-clues">
-            <span>Mảnh ghép đã thu thập</span>
-            <strong>{pinned.length}/{pieces.length}</strong>
-            {pinnedPieces.slice(0, 4).map((piece) => (
-              <button key={piece.id} type="button" onClick={() => togglePin(clueFromPiece(piece))}>
-                {piece.label}
-              </button>
-            ))}
-          </div>
         </aside>
       </div>
     </main>

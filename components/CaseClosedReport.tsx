@@ -9,6 +9,13 @@ type CaseStats = {
   wrongByStep: Record<string, number>;
 };
 
+type LeaderboardEntry = {
+  playerName: string;
+  elapsedSeconds: number;
+  rank: Rank;
+  completedAt: string;
+};
+
 type RankProfile = {
   title: string;
   verdict: string;
@@ -95,6 +102,7 @@ export default function CaseClosedReport({
   const profile = rankProfiles[rank];
   const mistakes: string[] = [];
   const [stats, setStats] = useState<CaseStats | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
 
   useEffect(() => {
     fetch(`/api/cases/stats?slug=${encodeURIComponent(caseData.slug)}`, {
@@ -103,6 +111,15 @@ export default function CaseClosedReport({
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: { stats?: CaseStats } | null) => {
         if (payload?.stats) setStats(payload.stats);
+      })
+      .catch(() => undefined);
+
+    fetch(`/api/leaderboard?slug=${encodeURIComponent(caseData.slug)}`, {
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { entries?: LeaderboardEntry[] } | null) => {
+        if (payload?.entries) setLeaderboard(payload.entries);
       })
       .catch(() => undefined);
   }, [caseData.slug]);
@@ -407,6 +424,34 @@ export default function CaseClosedReport({
               );
             })}
           </div>
+        </div>
+      )}
+
+      {leaderboard.length > 0 && (
+        <div className="mt-4 rounded border border-[#72573a]/60 bg-[#1e140d]/85 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#c9a24b]">
+              Bảng xếp hạng tốc độ
+            </span>
+            <span className="font-sans text-xs text-[#cbb99c]">
+              Top 10 · Thời gian ngắn nhất
+            </span>
+          </div>
+          <ol className="mt-3 space-y-2">
+            {leaderboard.map((entry, index) => (
+              <li
+                key={`${entry.playerName}-${entry.completedAt}-${index}`}
+                className="flex items-center justify-between gap-3 rounded border border-[#72573a]/40 bg-[#2b1d14] px-3 py-2"
+              >
+                <span className="font-mono text-xs text-[#ddb75f]">
+                  #{index + 1} {entry.playerName}
+                </span>
+                <span className="font-mono text-xs text-[#e5d4b0]">
+                  {formatDuration(entry.elapsedSeconds)} · Rank {entry.rank}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
       )}
 

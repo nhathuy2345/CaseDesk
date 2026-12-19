@@ -186,6 +186,8 @@ export default function GameLanding({
   const [caseStats, setCaseStats] = useState<
     Record<string, { totalSolved: number; ranks: Record<Rank, number> }>
   >({});
+  const [dailyCase, setDailyCase] = useState<CaseData | null>(null);
+  const [dailyDate, setDailyDate] = useState("");
 
   useEffect(() => {
     fetch("/api/cases/stats", { cache: "no-store" })
@@ -204,6 +206,26 @@ export default function GameLanding({
       )
       .catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (cases.length === 0) {
+      setDailyCase(null);
+      setDailyDate("");
+      return;
+    }
+    const now = new Date();
+    const dayIndex = Math.floor(
+      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000,
+    );
+    setDailyCase(cases[dayIndex % cases.length]);
+    setDailyDate(
+      now.toLocaleDateString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }),
+    );
+  }, [cases]);
 
   const activeFeature =
     deskFeatures.find((item) => item.id === activeFeatureId) ?? deskFeatures[0];
@@ -238,7 +260,7 @@ export default function GameLanding({
     );
     elements.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [cases.length]);
+  }, [cases.length, dailyCase?.slug]);
 
   function handleHeroMouseMove(event: React.MouseEvent<HTMLElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -379,6 +401,35 @@ export default function GameLanding({
             xếp hạng phá án được lưu tự động trên trình duyệt của bạn.
           </p>
         </div>
+
+        {dailyCase && (
+          <article
+            className="landing-case-card daily-case-card"
+            data-reveal
+          >
+            <div className="case-card-index">
+              <span>DAILY</span>
+              <small>{dailyDate}</small>
+            </div>
+            <div className="case-card-stamp">THỬ THÁCH HÀNG NGÀY · 30 PHÚT</div>
+            <h3>{dailyCase.title}</h3>
+            <p>
+              Chỉ một vụ án được chọn mỗi ngày. Hoàn thành trong 30 phút để ghi
+              tên vào thử thách hôm nay.
+            </p>
+            <div className="case-card-meta">
+              <span>Mã: {dailyCase.code}</span>
+              <span>Độ khó: {difficultyLabels[dailyCase.difficulty]}</span>
+              <span>Race Against Time</span>
+            </div>
+            <Link
+              href={`/case/${encodeURIComponent(dailyCase.slug)}?challenge=daily&limit=1800`}
+              className="case-card-link"
+            >
+              Bắt đầu thử thách hôm nay <span>→</span>
+            </Link>
+          </article>
+        )}
 
         {cases.length === 0 ? (
           <div className="landing-empty" data-reveal>

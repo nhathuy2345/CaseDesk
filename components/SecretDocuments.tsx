@@ -5,11 +5,17 @@ import EvidenceArtifacts from "./EvidenceArtifacts";
 
 export default function SecretDocuments({
   caseData,
+  slug,
   pinnedIds,
+  pinnedCount,
+  interrogationHits,
   onPin,
 }: {
   caseData: CaseData;
+  slug: string;
   pinnedIds: string[];
+  pinnedCount: number;
+  interrogationHits: number;
   onPin: (clue: Clue) => void;
 }) {
   return (
@@ -18,7 +24,14 @@ export default function SecretDocuments({
         <span>Tài liệu bí mật / Tệp 04</span>
         <h2>Vật chứng đặt trên bàn</h2>
       </div>
-      <EvidenceArtifacts caseData={caseData} pinnedIds={pinnedIds} onPin={onPin} />
+      <EvidenceArtifacts
+        caseData={caseData}
+        slug={slug}
+        pinnedIds={pinnedIds}
+        pinnedCount={pinnedCount}
+        interrogationHits={interrogationHits}
+        onPin={onPin}
+      />
     </section>
   );
 }
